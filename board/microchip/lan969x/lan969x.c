@@ -14,6 +14,7 @@
 #include <asm/global_data.h>
 #include <env.h>
 #include <env_internal.h>
+#include <fdt_support.h>
 
 #include <asm/arch/soc.h>
 #include <asm/arch/lan969x_targets_a0.h>
@@ -29,6 +30,7 @@ enum {
 	BOARD_TYPE_PCB10001 = 200, /* SVB */
 	BOARD_TYPE_EV09P11A = 300,
 	BOARD_TYPE_EV89P81A = 400, /* UNG8422 */
+	BOARD_TYPE_TACTICAL_1000 = 1000, /* Novarq */
 };
 
 static struct mm_region fa_mem_map[] = {
@@ -171,6 +173,10 @@ static void do_board_detect(void)
 
 	/* If SVB, just take that for face value */
 	if (gd->board_type == BOARD_TYPE_PCB10001)
+		return;
+
+	/* Novarq boards are told apart by TF-A alone */
+	if (gd->board_type == BOARD_TYPE_TACTICAL_1000)
 		return;
 
 #ifdef CONFIG_TARGET_LAN969X_SRAM
@@ -402,8 +408,62 @@ int board_init(void)
 	return 0;
 }
 
+/*
+ * Name the board in a device tree that does not name one itself, i.e.
+ * the control device tree when it is handed to an EFI payload. A
+ * kernel device tree already carries its own compatible and is left
+ * alone. ft_board_setup() belongs to the shared mscc code, hence the
+ * system hook.
+ */
+static int lan969x_set_board_compatible(void *fdt)
+{
+	static const char *const ev23x71a[] = {
+		"microchip,ev23x71a", "microchip,lan9696", "microchip,lan9691",
+		NULL
+	};
+	static const char *const tactical_1000[] = {
+		"novarq,tactical-1000", "microchip,lan9696", "microchip,lan9691",
+		NULL
+	};
+	const char *const *compat = NULL;
+	int ret;
+
+	if (fdt_getprop(fdt, 0, "compatible", NULL))
+		return 0;
+
+	if (gd->board_type == 0)
+		do_board_detect();
+
+	switch (gd->board_type) {
+	case BOARD_TYPE_EV23X71A:
+		compat = ev23x71a;
+		break;
+	case BOARD_TYPE_TACTICAL_1000:
+		compat = tactical_1000;
+		break;
+	default:
+		return 0;
+	}
+
+	for (; *compat; compat++) {
+		ret = fdt_appendprop_string(fdt, 0, "compatible", *compat);
+		if (ret)
+			return ret;
+	}
+
+	return 0;
+}
+
+int ft_system_setup(void *fdt, struct bd_info *bd)
+{
+	return lan969x_set_board_compatible(fdt);
+}
+
 int board_late_init(void)
 {
+	if (gd->board_type == 0)
+		do_board_detect();
+
 	lan969x_otp_init();
 
 	switch (tfa_get_boot_source()) {
@@ -419,6 +479,8 @@ int board_late_init(void)
 	default:
 		env_set("boot_source", "");
 	}
+
+	env_set_ulong("board_number", gd->board_type);
 
 	if (!env_get("pcb")) {
 		if (gd->board_type == BOARD_TYPE_EV23X71A)

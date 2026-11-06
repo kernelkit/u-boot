@@ -1621,6 +1621,7 @@ config TARGET_LAN969X
 	select DM_SERIAL
 	select OF_CONTROL
 	imply CMD_DM
+	imply OF_SYSTEM_SETUP
 	  help
 	  Support for Microchip LAN969X reference board platform. It supports
 	  2Gb DDR, and a A53 core.
