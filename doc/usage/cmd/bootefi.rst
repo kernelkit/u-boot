@@ -14,6 +14,7 @@ Synopsis
 
     bootefi <image_addr>[:<image_size>] [<initrd_addr>:<initrd_size>] [<fdt_address>]
     bootefi bootmgr [<fdt_addr>]
+    bootefi label <label> [<fdt_addr>]
     bootefi hello [<fdt_addr>]
     bootefi selftest [<fdt_addr>]
 
@@ -109,6 +110,18 @@ option to execute next. If no binary can be loaded via *BootNext* the variable
 The values of these variables can be managed using the U-Boot command
 *efidebug*.
 
+The *bootefi label* sub-command hands one boot option, picked by its label, to
+the boot manager. *BootNext* and *BootOrder* are neither read nor changed, so
+the boot option does not have to be listed in *BootOrder*. The command fails if
+no boot option has that label or if its binary cannot be loaded. No other boot
+option is tried. Labels should be unique: when several boot options share one,
+it is unspecified which of them is used.
+
+::
+
+    => efidebug boot add -b 0003 rescue mmc 0:1 EFI/rescue/grubaa64.efi
+    => bootefi label rescue
+
 UEFI hello world application
 ''''''''''''''''''''''''''''
 
@@ -164,7 +177,8 @@ Configuration
 -------------
 
 To use the *bootefi* command you must specify CONFIG_CMD_BOOTEFI=y.
-The *bootefi bootmgr* sub-command requries CMD_BOOTEFI_BOOTMGR=y.
+The *bootefi bootmgr* and *bootefi label* sub-commands require
+CMD_BOOTEFI_BOOTMGR=y.
 The *bootefi hello* sub-command requries CMD_BOOTEFI_HELLO=y.
 The *bootefi selftest* sub-command depends on CMD_BOOTEFI_SELFTEST=y.
 

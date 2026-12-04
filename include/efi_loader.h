@@ -588,7 +588,7 @@ efi_status_t efi_bootmgr_update_media_device_boot_option(void);
 /* Delete selected boot option */
 efi_status_t efi_bootmgr_delete_boot_option(u16 boot_index);
 /* Invoke EFI boot manager */
-efi_status_t efi_bootmgr_run(void *fdt);
+efi_status_t efi_bootmgr_run(const char *label, void *fdt);
 /* search the boot option index in BootOrder */
 bool efi_search_bootorder(u16 *bootorder, efi_uintn_t num, u32 target, u32 *index);
 

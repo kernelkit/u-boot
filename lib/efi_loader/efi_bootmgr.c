@@ -824,6 +824,74 @@ error:
 }
 
 /**
+ * efi_bootmgr_load_label() - try to load the boot option with a given label
+ *
+ * Search all Boot#### variables, whether or not they are listed in
+ * BootOrder, and load the first one whose description matches @label.
+ * BootNext and BootOrder are neither consulted nor modified.
+ *
+ * @label:		description of the boot option to load
+ * @handle:		on return handle for the newly installed image
+ * @load_options:	load options set on the loaded image protocol
+ * Return:		status code, EFI_NOT_FOUND if no boot option matches
+ */
+static efi_status_t efi_bootmgr_load_label(const char *label,
+					   efi_handle_t *handle,
+					   void **load_options)
+{
+	efi_uintn_t buf_size = 128;
+	u16 *label16, *var_name16;
+	efi_status_t ret;
+
+	bs = systab.boottime;
+
+	label16 = efi_convert_string(label);
+	var_name16 = malloc(buf_size);
+	if (!label16 || !var_name16) {
+		ret = EFI_OUT_OF_RESOURCES;
+		goto out;
+	}
+
+	var_name16[0] = 0;
+	for (;;) {
+		struct efi_load_option lo;
+		void *load_option;
+		efi_uintn_t size;
+		efi_guid_t guid;
+		bool match;
+		int index;
+
+		ret = efi_next_variable_name(&buf_size, &var_name16, &guid);
+		if (ret == EFI_NOT_FOUND)
+			log_notice("No boot option labeled '%s'\n", label);
+		if (ret != EFI_SUCCESS)
+			break;
+
+		if (guidcmp(&guid, &efi_global_variable_guid) ||
+		    !efi_varname_is_load_option(var_name16, &index))
+			continue;
+
+		load_option = efi_get_var(var_name16, &guid, &size);
+		if (!load_option)
+			continue;
+
+		match = efi_deserialize_load_option(&lo, load_option, &size) ==
+			EFI_SUCCESS && !u16_strcmp(lo.label, label16);
+		free(load_option);
+		if (match) {
+			ret = try_load_entry(index, handle, load_options);
+			break;
+		}
+	}
+
+out:
+	free(var_name16);
+	free(label16);
+
+	return ret;
+}
+
+/**
  * efi_bootmgr_enumerate_boot_options() - enumerate the possible bootable media
  *
  * @opt:		pointer to the media boot option structure
@@ -1292,15 +1360,17 @@ out:
 
 /**
  * efi_bootmgr_run() - execute EFI boot manager
+ * @label:	Description of the boot option to execute, or NULL
  * @fdt:	Flat device tree
  *
  * Invoke EFI boot manager and execute a binary depending on
- * boot options. If @fdt is not NULL, it will be passed to
- * the executed binary.
+ * boot options. If @label is not NULL, only the boot option with
+ * that description is tried, instead of BootNext and BootOrder.
+ * If @fdt is not NULL, it will be passed to the executed binary.
  *
  * Return:	status code
  */
-efi_status_t efi_bootmgr_run(void *fdt)
+efi_status_t efi_bootmgr_run(const char *label, void *fdt)
 {
 	efi_handle_t handle;
 	void *load_options;
@@ -1313,7 +1383,10 @@ efi_status_t efi_bootmgr_run(void *fdt)
 	if (ret != EFI_SUCCESS)
 		return ret;
 
-	ret = efi_bootmgr_load(&handle, &load_options);
+	if (label)
+		ret = efi_bootmgr_load_label(label, &handle, &load_options);
+	else
+		ret = efi_bootmgr_load(&handle, &load_options);
 	if (ret != EFI_SUCCESS) {
 		log_notice("EFI boot manager: Cannot load any image\n");
 		return ret;

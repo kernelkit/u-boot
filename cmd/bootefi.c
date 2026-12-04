@@ -137,6 +137,8 @@ static int do_bootefi(struct cmd_tbl *cmdtp, int flag, int argc,
 	unsigned long addr, size, rd_len = 0, fdt_addr = 0;
 	void *image_addr;
 	size_t image_size;
+	const char *label = NULL;
+	bool bootmgr = false;
 	int fdt_arg = 2;
 
 	if (argc < 2)
@@ -147,7 +149,20 @@ static int do_bootefi(struct cmd_tbl *cmdtp, int flag, int argc,
 	if (ret != EFI_SUCCESS)
 		return CMD_RET_FAILURE;
 
-	if (argc > 2) {
+	if (IS_ENABLED(CONFIG_CMD_BOOTEFI_BOOTMGR)) {
+		if (!strcmp(argv[1], "bootmgr")) {
+			bootmgr = true;
+		} else if (!strcmp(argv[1], "label")) {
+			if (argc < 3)
+				return CMD_RET_USAGE;
+
+			bootmgr = true;
+			label = argv[2];
+			fdt_arg = 3;
+		}
+	}
+
+	if (!label && argc > 2) {
 		ulong rd_addr = 0;
 		char *end = strchr(argv[2], ':');
 
@@ -172,9 +187,8 @@ static int do_bootefi(struct cmd_tbl *cmdtp, int flag, int argc,
 	else
 		fdt = EFI_FDT_USE_INTERNAL;
 
-	if (IS_ENABLED(CONFIG_CMD_BOOTEFI_BOOTMGR) &&
-	    !strcmp(argv[1], "bootmgr")) {
-		ret = efi_bootmgr_run(fdt);
+	if (bootmgr) {
+		ret = efi_bootmgr_run(label, fdt);
 
 		if (ret != EFI_SUCCESS)
 			return CMD_RET_FAILURE;
@@ -253,6 +267,9 @@ U_BOOT_LONGHELP(bootefi,
 	"\n"
 	"    If specified, the device tree located at <fdt address> gets\n"
 	"    exposed as EFI configuration table.\n"
+	"bootefi label <label> [fdt address]\n"
+	"  - like bootmgr, but only try the BootXXXX variable with the\n"
+	"    given label, ignoring BootNext and BootOrder.\n"
 #endif
 	);
 

@@ -56,5 +56,13 @@ def test_efi_bootmgr(ubman):
         assert 'crc32: 0x811d3515' in response
         ubman.run_command(cmd = 'exit', wait_for_echo=False)
 
+        ubman.run_command(cmd = 'bootefi label label-1')
+        response = ubman.run_command(cmd = 'load', wait_for_echo=False)
+        assert 'crc32: 0x181464af' in response
+        ubman.run_command(cmd = 'exit', wait_for_echo=False)
+
+        response = ubman.run_command(cmd = 'bootefi label label-3')
+        assert "No boot option labeled 'label-3'" in response
+
         ubman.run_command(cmd = 'efidebug boot rm 0001')
         ubman.run_command(cmd = 'efidebug boot rm 0002')
