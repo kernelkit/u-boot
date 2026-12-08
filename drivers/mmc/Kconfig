@@ -703,6 +703,7 @@ config MMC_SDHCI_SPARX5
 	bool "Sparx5 SDHCI controller support"
 	depends on MMC_SDHCI
 	depends on TARGET_SPARX5
+	select MMC_SDHCI_IO_ACCESSORS
 
 config MMC_SDHCI_S5P
 	bool "SDHCI support on Samsung S5P SoC"

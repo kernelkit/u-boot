@@ -3,7 +3,6 @@
  * Copyright (C) 2022 Microchip Technology Inc. and its subsidiaries.
  */
 
-#include <common.h>
 #include <asm/io.h>
 #include <asm/armv8/cpu.h>
 #include <asm/armv8/mmu.h>
@@ -117,8 +116,8 @@ int dram_init(void)
 
 static void add_memory_bank(int bankno, phys_addr_t start, phys_size_t size)
 {
-	gd->bd->bi_dram[bankno].start = start;
-	gd->bd->bi_dram[bankno].size = size;
+	gd->dram[bankno].start = start;
+	gd->dram[bankno].size = size;
 }
 
 int dram_init_banksize(void)

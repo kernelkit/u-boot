@@ -3,7 +3,6 @@
  * Copyright (c) 2019 Microsemi Corporation
  */
 
-#include <common.h>
 #include <clk.h>
 #include <dm.h>
 #include <malloc.h>
@@ -83,6 +82,9 @@ static inline void _sdhci_writel(struct sdhci_host *host, u32 val, int reg)
 	debug("$$$ writel(%08x, 0x%02x)\n", val, reg);
 	writel(val, host->ioaddr + reg);
 }
+
+#define SDMMC_MC1R		0x204
+#define SDMMC_MC1R_FCD		BIT(7) /* Force card detection */
 
 static void sdhci_sparx5_set_emmc(struct sdhci_host *host)
 {
@@ -181,7 +183,13 @@ static int sparx5_sdhci_probe(struct udevice *dev)
 	debug("SDHC version: 0x%08x\n", sdhci_readl(host, MSHC2_VERSION));
 	debug("SDHC type:    0x%08x\n", sdhci_readl(host, MSHC2_TYPE));
 
-	return sdhci_probe(dev);
+	ret = sdhci_probe(dev);
+	if (ret)
+		return ret;
+
+	sdhci_writeb(host, SDMMC_MC1R_FCD, SDMMC_MC1R);
+
+	return 0;
 }
 
 static int sparx5_sdhci_bind(struct udevice *dev)

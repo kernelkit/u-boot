@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0+
 
-#include <common.h>
 #include <linux/delay.h>
 #include <linux/if_ether.h>
 #include <asm/io.h>

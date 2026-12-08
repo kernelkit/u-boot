@@ -3,7 +3,6 @@
  * Copyright (c) 2022 Microsemi Corporation
  */
 
-#include <common.h>
 #include <linux/libfdt.h>
 #include <fdtdec.h>
 #include <dm.h>

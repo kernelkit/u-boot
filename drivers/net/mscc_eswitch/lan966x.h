@@ -3,7 +3,6 @@
 #ifndef _LAN966X_H_
 #define _LAN966X_H_
 
-#include <common.h>
 #include <linux/iopoll.h>
 
 #include "lan966x_regs.h"

@@ -3,7 +3,6 @@
  * Copyright (c) 2022 Microsemi Corporation
  */
 
-#include <common.h>
 #include <asm/io.h>
 
 #include <sparx5_regs.h>

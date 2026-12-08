@@ -7,9 +7,10 @@
 #ifndef __DDR_PLATFORM_H
 #define __DDR_PLATFORM_H
 
+#include <time.h>
+#include <vsprintf.h>
 #include <stdint.h>
 #include <asm/io.h>
-#include <common.h>
 #include <linux/kernel.h>
 #include <linux/bitops.h>
 #include <linux/bitfield.h>

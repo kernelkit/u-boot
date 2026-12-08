@@ -12,9 +12,11 @@
 
 #include <config.h>
 #include <command.h>
+#include <env.h>
 #include <log.h>
 #include <ubifs_uboot.h>
 #include <vsprintf.h>
+#include <linux/string.h>
 
 static int ubifs_initialized;
 static int ubifs_mounted;

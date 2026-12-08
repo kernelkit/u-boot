@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0+
 
-#include <common.h>
+#include <vsprintf.h>
+#include <linux/bitops.h>
+#include <linux/const.h>
 #include <linux/delay.h>
+#include <linux/errno.h>
 #include <linux/if_ether.h>
+#include <linux/string.h>
 #include <asm/io.h>
 
 /*      OTP:OTP_REGS:OTP_PWR_DN */

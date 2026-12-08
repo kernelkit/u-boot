@@ -3,7 +3,6 @@
  * Copyright (c) 2020 Microsemi Corporation
  */
 
-#include <common.h>
 #include <fdt_support.h>
 #include <env_internal.h>
 

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: BSD-3-Clause
  */
 
-#include <common.h>
+#include <linux/errno.h>
 #include <asm/io.h>
 #include <asm/psci.h>
 #include <asm/secure.h>

@@ -5,6 +5,7 @@
  */
 
 #include <stddef.h>
+#include <linux/errno.h>
 
 #include <ddr_init.h>
 #include <ddr_reg.h>

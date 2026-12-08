@@ -13,6 +13,7 @@
 #define _SPARX5_REGS_H_
 
 #include <linux/bitops.h>
+#include <linux/const.h>
 
 #define SPARX5_AFI_BASE                  UL(0x611240000)
 #define SPARX5_ANA_AC_BASE               UL(0x611900000)

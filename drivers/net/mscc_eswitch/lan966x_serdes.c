@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 
-#include <common.h>
 #include <config.h>
 
 #include "lan966x.h"

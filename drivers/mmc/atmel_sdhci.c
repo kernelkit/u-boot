@@ -60,6 +60,12 @@ static void atmel_sdhci_config_fcd(struct sdhci_host *host)
 {
 	u8 mc1r;
 
+	if (IS_ENABLED(CONFIG_TARGET_LAN966X) ||
+	    IS_ENABLED(CONFIG_TARGET_LAN969X)) {
+		sdhci_writeb(host, ATMEL_SDHC_MC1R_FCD, ATMEL_SDHC_MC1R);
+		return;
+	}
+
 	/* If nonremovable, assume that the card is always present.
 	 *
 	 * WA: SAMA5D2 doesn't drive CMD if using CD GPIO line.

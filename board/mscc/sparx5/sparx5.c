@@ -3,7 +3,7 @@
  * Copyright (c) 2018 Microsemi Corporation
  */
 
-#include <common.h>
+#include <env.h>
 #include <miiphy.h>
 #include <dm/uclass.h>
 #include <dm/uclass-internal.h>
