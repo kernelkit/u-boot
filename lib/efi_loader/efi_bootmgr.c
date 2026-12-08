@@ -1372,6 +1372,7 @@ out:
  */
 efi_status_t efi_bootmgr_run(const char *label, void *fdt)
 {
+	bool initialized = efi_obj_list_initialized == EFI_SUCCESS;
 	efi_handle_t handle;
 	void *load_options;
 	efi_status_t ret;
@@ -1382,6 +1383,13 @@ efi_status_t efi_bootmgr_run(const char *label, void *fdt)
 	ret = efi_init_obj_list();
 	if (ret != EFI_SUCCESS)
 		return ret;
+
+	/*
+	 * A first-time initialization has just probed all block devices.
+	 * Otherwise, pick up those created since, e.g. a blkmap.
+	 */
+	if (initialized)
+		efi_disks_register();
 
 	if (label)
 		ret = efi_bootmgr_load_label(label, &handle, &load_options);
