@@ -1,0 +1,24 @@
+/*
+ * Clock definitions for lan969x asic
+ */
+
+/ {
+	cpu_clk: cpu_clk {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <1000000000>;
+	};
+
+	fabric_clk: fabric_clk {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <250000000>;
+	};
+
+	clks: clocks@e00c00b4 {
+		compatible = "mchp,lan969x-clk";
+		reg = <0xe00c00b4 30>, <0xe00c0308 0x4>;
+		#clock-cells = <1>;
+		clocks = <&cpu_clk>;
+	};
+};

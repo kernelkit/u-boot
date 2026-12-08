@@ -175,6 +175,17 @@ dtb-$(CONFIG_ARCH_MVEBU) +=			\
 endif
 
 dtb-$(CONFIG_ARCH_SYNQUACER) += synquacer-sc2a11-developerbox.dtb
+dtb-$(CONFIG_TARGET_SPARX5) += \
+        sparx5_pcb134_nand.dtb \
+        sparx5_pcb134_emmc.dtb \
+        sparx5_pcb135_nand.dtb \
+        sparx5_pcb135_emmc.dtb
+dtb-$(CONFIG_TARGET_LAN966X) += \
+	lan966x_pcb8291.dtb \
+	lan966x_pcb8290.dtb \
+	lan966x_pcb8281.dtb \
+	lan966x_pcb8281_rgmii.dtb \
+	lan966x_pcb8385.dtb
 dtb-$(CONFIG_ARCH_UNIPHIER_LD11) += \
 	uniphier-ld11-global.dtb \
 	uniphier-ld11-ref.dtb
@@ -1174,6 +1185,13 @@ dtb-$(CONFIG_TARGET_CORSTONE1000) += corstone1000-mps3.dtb \
 				corstone1000-fvp.dtb
 
 dtb-$(CONFIG_TARGET_COREPRIMEVELTE) += pxa1908-samsung-coreprimevelte.dtb
+
+dtb-$(CONFIG_TARGET_LAN969X) += \
+	lan969x_sr.dtb		\
+	lan969x_ev23x71a.dtb	\
+	lan969x_pcb10001.dtb	\
+	lan969x_ev09p11a.dtb	\
+	lan969x_ev89p81a.dtb
 
 include $(srctree)/scripts/Makefile.dts
 

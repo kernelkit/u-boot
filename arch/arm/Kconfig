@@ -1600,6 +1600,31 @@ config TARGET_HIKEY960
 	  Support for HiKey960 96boards platform. It features a HI3660
 	  SoC, with 4xA73 CPU, 4xA53 CPU, MALI-G71 GPU, and 3GB RAM.
 
+config TARGET_LAN966X
+	bool "Support Microchip LAN966X platform"
+	select DM
+	select DM_SERIAL
+	select OF_CONTROL
+	select CPU_V7A
+	select BOARD_LATE_INIT
+	imply CMD_DM
+	  help
+	  Support for Microchip LAN966X reference board platform. It supports
+	  2Gb DDR, and a A7 core.
+
+config TARGET_LAN969X
+	bool "Support Microchip LAN969X platform"
+	select ARM64
+	select ARCH_SUPPORT_TFABOOT
+	select BOARD_LATE_INIT
+	select DM
+	select DM_SERIAL
+	select OF_CONTROL
+	imply CMD_DM
+	  help
+	  Support for Microchip LAN969X reference board platform. It supports
+	  2Gb DDR, and a A53 core.
+
 config TARGET_POPLAR
 	bool "Support Poplar 96boards Enterprise Edition Platform"
 	select ARM64
@@ -1985,6 +2010,24 @@ config TARGET_TEN64
 	help
 	  Support for Traverse Technologies Ten64 board, based
 	  on NXP LS1088A.
+
+config TARGET_SPARX5
+	bool "Support Microchip Sparx5 platform"
+	select ARM64
+	select ARMV8_SET_SMPEN
+	select ARMV8_MULTIENTRY
+	select ARMV8_SPIN_TABLE
+	select ARCH_MISC_INIT
+	select GICV3
+	select DM
+	select DM_GPIO
+	select DM_SERIAL
+	select OF_CONTROL
+	select SYS_NS16550
+	imply CMD_DM
+	  help
+	  Support for Microchip Sparx5 reference board platform. It supports
+	  2Gb DDR, and 2 A53 cores.
 
 config ARCH_UNIPHIER
 	bool "Socionext UniPhier SoCs"
@@ -2461,6 +2504,9 @@ source "board/hisilicon/hikey960/Kconfig"
 source "board/hisilicon/poplar/Kconfig"
 source "board/isee/igep003x/Kconfig"
 source "board/kontron/sl28/Kconfig"
+source "board/microchip/lan966x/Kconfig"
+source "board/mscc/sparx5/Kconfig"
+source "board/microchip/lan969x/Kconfig"
 source "board/myir/mys_6ulx/Kconfig"
 source "board/samsung/common/Kconfig"
 source "board/siemens/common/Kconfig"

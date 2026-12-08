@@ -4410,6 +4410,12 @@ static int spi_nor_init(struct spi_nor *nor)
 			return err;
 	}
 
+	if (IS_ENABLED(CONFIG_SPI_FLASH_UNLOCK_ALL) &&
+	    nor->info->flags & SPI_NOR_HAS_SST26LOCK) {
+		nor->flash_unlock(nor, 0,
+				  nor->info->sector_size * nor->info->n_sectors);
+	}
+
 	if (nor->quad_enable) {
 		err = nor->quad_enable(nor);
 		if (err) {
