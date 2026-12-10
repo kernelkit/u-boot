@@ -50,6 +50,11 @@
 		};
 	};
 
+	psci {
+		compatible = "arm,psci-0.2";
+		method = "smc";
+	};
+
 	dummy_clk: dummy12m {
 		compatible = "fixed-clock";
 		clock-frequency = <12000000>;
